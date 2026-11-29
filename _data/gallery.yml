@@ -1,0 +1,40 @@
+# Photo albums for the Gallery page, newest first.
+# Photos live in assets/gallery/<slug>/full and assets/gallery/<slug>/thumbs.
+# Use _scripts/import_album.sh to pull them from a shared Google Photos album,
+# or ask Claude to "import this album into the gallery" (see .claude/skills/import-gallery-album).
+#
+# - slug: folder name under assets/gallery
+#   title: shown as the album heading
+#   date: used for the subtitle (YYYY-MM-DD)
+#   location: optional
+#   album_url: optional link to the full Google Photos album
+
+- slug: das-2026-combo
+  title: Santa Fe First Friday Art Walk (Combo)
+  date: 2026-08-07
+  location: Denver Art Society, 734 Santa Fe Dr, Denver
+  album_url: https://photos.app.goo.gl/G51MY41CbsWLZF9v5
+
+- slug: highlands-street-fair-2026
+  title: Highlands Street Fair
+  date: 2026-06-20
+  location: Julian St & 32nd Ave, Denver
+  album_url: https://photos.app.goo.gl/4QSDHfXnrHSCWGbq8
+
+- slug: swing-into-spring-2026
+  title: Swing into Spring @ The Bug Theatre
+  date: 2026-04-18
+  location: The Bug Theatre, Denver
+  album_url: https://photos.app.goo.gl/XhPQi92ufhkNeQ1J9
+
+- slug: wounded-healers-2025
+  title: Wounded Healers Veteran's Day Celebration
+  date: 2025-11-09
+  location: 833 Santa Fe Drive, Denver
+  album_url: https://photos.app.goo.gl/o6FsfCaKrzDAmKZy7
+
+- slug: englewood-first-friday-2025
+  title: Englewood First Friday Series
+  date: 2025-10-03
+  location: Englewood, CO
+  album_url: https://photos.app.goo.gl/Lg9wXHxrWUayQkXi9

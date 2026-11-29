@@ -1,0 +1,261 @@
+---
+layout: site-layout
+---
+
+<div class="gallery-page">
+  <h1 class="centered">Gallery</h1>
+
+  {% if site.data.gallery.size > 0 %}
+  <nav class="album-jump" aria-label="Albums">
+    {% for album in site.data.gallery %}
+      <a href="#{{ album.slug }}">{{ album.title }}</a>
+    {% endfor %}
+  </nav>
+  {% else %}
+  <p class="centered gallery-empty">Photos from our shows are coming soon. In the meantime, catch us on <a href="https://www.instagram.com/denvermetrojazz/" target="_blank" rel="noopener noreferrer">Instagram</a>.</p>
+  {% endif %}
+
+  {% for album in site.data.gallery %}
+    {% assign prefix = '/assets/gallery/' | append: album.slug | append: '/full/' %}
+    <section class="album" id="{{ album.slug }}">
+      <header class="album-header">
+        <h2>{{ album.title }}</h2>
+        <p class="album-meta">
+          {% if album.date %}{{ album.date | date: "%B %-d, %Y" }}{% endif %}
+          {% if album.date and album.location %} &middot; {% endif %}
+          {% if album.location %}{{ album.location }}{% endif %}
+        </p>
+      </header>
+
+      <div class="photo-grid">
+        {% for file in site.static_files %}
+          {% if file.path contains prefix %}
+            {% assign thumb = file.path | replace: '/full/', '/thumbs/' %}
+            <a class="photo" href="{{ site.baseurl }}{{ file.path }}">
+              <img src="{{ site.baseurl }}{{ thumb }}" alt="{{ album.title }} photo" loading="lazy">
+            </a>
+          {% endif %}
+        {% endfor %}
+      </div>
+
+      {% if album.album_url %}
+        <p class="album-link"><a href="{{ album.album_url }}" target="_blank" rel="noopener noreferrer">See the full album on Google Photos &rarr;</a></p>
+      {% endif %}
+    </section>
+  {% endfor %}
+</div>
+
+<div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="Photo viewer">
+  <button class="lb-close" aria-label="Close">&times;</button>
+  <button class="lb-prev" aria-label="Previous photo">&#8249;</button>
+  <img class="lb-img" alt="">
+  <button class="lb-next" aria-label="Next photo">&#8250;</button>
+  <p class="lb-count"></p>
+</div>
+
+<style>
+  .gallery-page {
+    max-width: 1100px;
+    margin: auto;
+  }
+
+  .gallery-empty {
+    color: #666;
+  }
+
+  .gallery-empty a {
+    color: #337ab7;
+    text-decoration: none;
+  }
+
+  .album-jump {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 30px;
+  }
+
+  .album-jump a {
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: #022a3d;
+    color: white;
+    text-decoration: none;
+    font-size: 14px;
+  }
+
+  .album-jump a:hover {
+    background: #409fcb;
+  }
+
+  .album {
+    margin-bottom: 50px;
+    scroll-margin-top: 20px;
+  }
+
+  .album-header h2 {
+    margin-bottom: 4px;
+  }
+
+  .album-meta {
+    margin-top: 0;
+    color: #666;
+  }
+
+  .photo-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 8px;
+  }
+
+  .photo {
+    display: block;
+    aspect-ratio: 1;
+    overflow: hidden;
+    border-radius: 6px;
+    background: #e8eef1;
+  }
+
+  .photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.3s ease;
+  }
+
+  .photo:hover img,
+  .photo:focus-visible img {
+    transform: scale(1.05);
+  }
+
+  .album-link a {
+    color: #337ab7;
+    text-decoration: none;
+  }
+
+  @media (max-width: 600px) {
+    .photo-grid {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 4px;
+    }
+  }
+
+  .lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    background: rgba(0, 0, 0, 0.92);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .lightbox[hidden] {
+    display: none;
+  }
+
+  .lb-img {
+    max-width: 90vw;
+    max-height: 85vh;
+    object-fit: contain;
+    user-select: none;
+  }
+
+  .lightbox button {
+    position: absolute;
+    background: none;
+    border: none;
+    color: white;
+    font-size: 48px;
+    line-height: 1;
+    cursor: pointer;
+    padding: 12px 18px;
+    opacity: 0.8;
+  }
+
+  .lightbox button:hover {
+    opacity: 1;
+  }
+
+  .lb-close { top: 10px; right: 10px; }
+  .lb-prev { left: 10px; top: 50%; transform: translateY(-50%); }
+  .lb-next { right: 10px; top: 50%; transform: translateY(-50%); }
+
+  .lb-count {
+    position: absolute;
+    bottom: 10px;
+    left: 0;
+    right: 0;
+    text-align: center;
+    color: #ccc;
+    font-size: 14px;
+  }
+</style>
+
+<script>
+  (function () {
+    var box = document.getElementById('lightbox');
+    var img = box.querySelector('.lb-img');
+    var count = box.querySelector('.lb-count');
+    var photos = [];
+    var index = 0;
+    var opener = null;
+
+    function show(i) {
+      index = (i + photos.length) % photos.length;
+      img.src = photos[index].href;
+      img.alt = photos[index].querySelector('img').alt;
+      count.textContent = (index + 1) + ' / ' + photos.length;
+      // Preload neighbours
+      [index + 1, index - 1].forEach(function (n) {
+        new Image().src = photos[(n + photos.length) % photos.length].href;
+      });
+    }
+
+    function open(link) {
+      photos = Array.prototype.slice.call(link.closest('.photo-grid').querySelectorAll('.photo'));
+      opener = link;
+      box.hidden = false;
+      document.body.style.overflow = 'hidden';
+      show(photos.indexOf(link));
+      box.querySelector('.lb-close').focus();
+    }
+
+    function close() {
+      box.hidden = true;
+      img.src = '';
+      document.body.style.overflow = '';
+      if (opener) opener.focus();
+    }
+
+    document.querySelectorAll('.photo').forEach(function (link) {
+      link.addEventListener('click', function (e) {
+        e.preventDefault();
+        open(link);
+      });
+    });
+
+    box.querySelector('.lb-close').addEventListener('click', close);
+    box.querySelector('.lb-prev').addEventListener('click', function () { show(index - 1); });
+    box.querySelector('.lb-next').addEventListener('click', function () { show(index + 1); });
+    box.addEventListener('click', function (e) { if (e.target === box) close(); });
+
+    document.addEventListener('keydown', function (e) {
+      if (box.hidden) return;
+      if (e.key === 'Escape') close();
+      if (e.key === 'ArrowLeft') show(index - 1);
+      if (e.key === 'ArrowRight') show(index + 1);
+    });
+
+    var startX = null;
+    box.addEventListener('touchstart', function (e) { startX = e.touches[0].clientX; }, { passive: true });
+    box.addEventListener('touchend', function (e) {
+      if (startX === null) return;
+      var dx = e.changedTouches[0].clientX - startX;
+      if (Math.abs(dx) > 50) show(index + (dx < 0 ? 1 : -1));
+      startX = null;
+    });
+  })();
+</script>

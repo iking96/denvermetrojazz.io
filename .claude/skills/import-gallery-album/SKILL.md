@@ -41,7 +41,22 @@ photos automatically; you only add the folder and the yml entry.
    It downloads at 1600px, converts to JPEG, and makes 600px thumbnails. It is safe
    to re-run (existing photos are skipped).
 
-5. **Add the entry** to `_data/gallery.yml`, keeping the list **newest first**:
+5. **Curate to the best ~10.** The gallery shows a highlight reel, not the whole
+   album; the "See the full album on Google Photos" link covers the rest. Albums with
+   10 or fewer photos are kept whole.
+   - Build labeled contact sheets of `thumbs/` (e.g. a small PIL script writing a
+     6-column grid with each filename stamped on it, into the scratchpad) and look at
+     every sheet.
+   - Pick ~10: lead with a wide establishing shot (band + venue/banner/crowd), then
+     mix sections and soloists, include a crowd or atmosphere shot and the group photo
+     if there is one. Skip near-duplicates, blurry or badly lit frames, backstage
+     candids, and anyone who isn't performing (audience members, kids, staff).
+   - Move the originals out to a scratchpad backup, then copy the picks back as
+     `01.jpg`, `02.jpg`, … in display order, in both `full/` and `thumbs/`
+     (the page sorts by filename).
+   - Tell the user which you picked; they can ask to swap any.
+
+6. **Add the entry** to `_data/gallery.yml`, keeping the list **newest first**:
 
    ```yaml
    - slug: highlands-street-fair-2026
@@ -51,17 +66,17 @@ photos automatically; you only add the folder and the yml entry.
      album_url: https://photos.app.goo.gl/...
    ```
 
-6. **Verify**:
+7. **Verify**:
    - Every image is a valid JPEG:
      `for f in assets/gallery/<slug>/*/*.jpg; do sips -g format "$f" | grep -q jpeg || echo BAD $f; done`
-   - Photo count in `full/` and `thumbs/` matches step 1.
+   - `full/` and `thumbs/` hold the same filenames.
    - Look at 1–2 thumbnails (convert to PNG with `sips` into the scratchpad and Read
      them) to confirm they're the right event.
    - `bundle exec jekyll build` succeeds and `_site/gallery.html` has the new album's
      photos. If a `jekyll serve` is already running on :4000 (the user often has
      one), curl `http://localhost:4000/gallery` instead of starting another.
 
-7. **Report**: album title, slug, photo count, folder size, and any date or title
+8. **Report**: album title, slug, photo count, folder size, and any date or title
    guesses you made. Don't commit or push unless asked.
 
 ## Fallback: downloaded photos
@@ -80,9 +95,8 @@ the thumbnails. Videos are not supported; skip them.
 
 ## Watch out for
 
-- **Repo size.** Each photo is ~400 KB at full size. GitHub Pages sites should stay
-  under 1 GB. Check `du -sh assets/gallery` and warn the user past ~500 MB. For
-  very large albums (200+ photos), suggest picking a subset.
+- **Repo size.** Each photo is ~400 KB at full size, so curating keeps an album near 5 MB. GitHub Pages sites should stay
+  under 1 GB. Check `du -sh assets/gallery` and warn the user past ~500 MB. 
 - **Privacy.** Anything imported becomes public on the website. If an album looks
   like it includes rehearsals, kids, or private events, ask before importing.
 - **Removing an album**: delete its `assets/gallery/<slug>` folder and its yml entry.
