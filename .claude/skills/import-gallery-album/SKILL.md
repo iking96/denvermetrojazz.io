@@ -56,7 +56,7 @@ photos automatically; you only add the folder and the yml entry.
      (the page sorts by filename).
    - Tell the user which you picked; they can ask to swap any.
 
-6. **Add the entry** to `_data/gallery.yml`, keeping the list **newest first**:
+6. **Add the entry** to `_data/gallery.yml`. Big band albums lead, roughly newest first; combo-only albums go in the middle of the list (the site focuses on the big band):
 
    ```yaml
    - slug: highlands-street-fair-2026
